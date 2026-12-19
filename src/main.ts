@@ -249,6 +249,7 @@ function start(r: THREE.WebGLRenderer) {
   let t = 0;
   let raf = 0;
   document.addEventListener('visibilitychange', () => {
+    if (reduce) return;
     cancelAnimationFrame(raf);
     if (!document.hidden) {
       prev = performance.now();
@@ -284,8 +285,8 @@ function start(r: THREE.WebGLRenderer) {
 
   if (reduce) {
     /* settle the cloud onto its shape once, then draw a still frame only when the page changes */
-    for (let i = 0; i < 240; i++) simStep(1);
     let dirty = true;
+    let settled = 0;
     const mark = () => {
       if (dirty) return;
       dirty = true;
@@ -296,8 +297,16 @@ function start(r: THREE.WebGLRenderer) {
     };
     window.addEventListener('scroll', mark, { passive: true });
     window.addEventListener('resize', mark);
-    dirty = false;
-    draw();
+    const settle = () => {
+      for (let i = 0; i < 8 && settled < 240; i++, settled++) simStep(1);
+      if (settled < 240) {
+        raf = requestAnimationFrame(settle);
+        return;
+      }
+      dirty = false;
+      draw();
+    };
+    raf = requestAnimationFrame(settle);
     return;
   }
 
