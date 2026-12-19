@@ -484,6 +484,7 @@ $$('.qa-item').forEach((item, _i, items) => {
 });
 
 function copyFallback(text: string) {
+  const prev = document.activeElement as HTMLElement | null;
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.setAttribute('readonly', '');
@@ -497,6 +498,7 @@ function copyFallback(text: string) {
     ok = false;
   }
   ta.remove();
+  prev?.focus();
   return ok;
 }
 
