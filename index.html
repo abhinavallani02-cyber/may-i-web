@@ -7,135 +7,310 @@
 <meta name="description" content="may-i sits between your AI agent and its MCP tools and checks every tool call against your policy before it runs: allow, deny, or ask a human.">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <style>
-:root{--accent:#8fa0ff;--text:#dddddd;--muted:#8a8a8a;--chip:#1c1c1c;--line:#2a2a2a;--allow:#35dfb4;--deny:#ff5c6c;--ask:#f5b83d;--mono:"SF Mono","Menlo","Consolas","Liberation Mono",monospace}
+:root{--accent:#8fa0ff;--text:#dddddd;--muted:#8a8a8a;--chip:#1c1c1c;--line:#2a2a2a;--panel:rgba(6,6,8,.62);--allow:#35dfb4;--deny:#ff5c6c;--ask:#f5b83d;--mono:"SF Mono","Menlo","Consolas","Liberation Mono",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;overflow:hidden;background:#000}
-body{color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.35;letter-spacing:.02em;text-transform:uppercase;-webkit-font-smoothing:antialiased}
+html{background:#000;scroll-behavior:smooth;scroll-padding-top:80px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.35;letter-spacing:.02em;text-transform:uppercase;-webkit-font-smoothing:antialiased;background:#000}
 #bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
-.ui{position:fixed;inset:0;z-index:1;pointer-events:none}
-.ui a,.ui button,.list{pointer-events:auto}
-.blend{mix-blend-mode:plus-lighter}
 a{color:inherit}
 button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+.blend{mix-blend-mode:plus-lighter}
 
-.brand{position:absolute;top:24px;left:24px;display:flex;gap:14px;align-items:center;text-decoration:none}
+header{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:24px;padding:20px 24px;pointer-events:none}
+header>*{pointer-events:auto}
+.brand{display:flex;gap:14px;align-items:center;text-decoration:none}
 .brand svg{width:40px;height:40px;flex:none}
 .brand b{display:block;font-size:20px;font-weight:400;color:#fff}
 .brand small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+nav.top{margin-left:auto;display:flex;gap:6px}
+nav.top a{background:var(--chip);padding:5px 9px;font-size:11px;color:#cfcfcf;text-decoration:none;transition:background .2s,color .2s}
+nav.top a:hover,nav.top a.on{background:#e6e6e6;color:#000}
+.counter{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#0a0a0a;display:grid;place-items:center;font-size:14px;color:#fff;flex:none}
 
-.counter{position:absolute;top:24px;right:24px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#0a0a0a;display:grid;place-items:center;font-size:14px;color:#fff}
+main{position:relative;z-index:1}
+section{min-height:100vh;padding:120px 24px 80px;display:flex;flex-direction:column;justify-content:center}
+.wrap{width:100%;max-width:1180px;margin:0 auto}
+.hd{display:flex;align-items:baseline;gap:16px;margin-bottom:28px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.hd .n{color:var(--accent)}
+.hd h2{font-size:13px;font-weight:400;color:#fff}
+.hd .r{margin-left:auto;color:var(--muted)}
+.big{font-size:clamp(28px,4.2vw,56px);line-height:1.05;font-weight:400;color:#fff;letter-spacing:-.01em;max-width:18ch}
+.lede{max-width:52ch;margin-top:20px;color:var(--text);font-size:14px;line-height:1.55}
+.muted{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid var(--line);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.grid{display:grid;gap:16px}
+.g3{grid-template-columns:repeat(3,1fr)}
+.g2{grid-template-columns:1fr 1fr}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:32px}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:11px 14px;border:1px solid var(--line);background:#0a0a0a;text-decoration:none;color:#fff;transition:background .2s,color .2s}
+.btn:hover{background:#e6e6e6;color:#000}
+.btn.pri{background:#e6e6e6;color:#000}
+.btn.pri:hover{background:var(--accent)}
+.v-allow{color:var(--allow)}.v-deny{color:var(--deny)}.v-ask{color:var(--ask)}
 
-.tags{position:absolute;top:120px;left:24px;width:320px;display:flex;flex-wrap:wrap;gap:6px}
-.tags button{background:var(--chip);padding:5px 9px;font-size:11px;color:#cfcfcf;transition:background .2s,color .2s}
-.tags button:hover{color:#fff}
-.tags button[aria-pressed=true]{background:#e6e6e6;color:#000}
-.tags button:focus-visible,.about a:focus-visible,.about button:focus-visible,.brand:focus-visible{outline:1px solid var(--accent);outline-offset:3px}
+/* hero */
+#top{justify-content:flex-end;padding-bottom:12vh}
+.mark{font-size:clamp(72px,15vw,220px);line-height:.85;font-weight:400;color:#fff;letter-spacing:-.04em}
+.tagline{margin-top:18px;font-size:clamp(16px,1.6vw,22px);color:#fff}
+.scroll-cue{position:absolute;right:24px;bottom:28px;color:var(--muted);font-size:11px}
 
-.list{position:absolute;top:250px;left:24px;bottom:0;width:320px;overflow-y:auto;scrollbar-width:none}
-.list::-webkit-scrollbar{display:none}
-.card{padding:18px 0;border-top:1px solid var(--line)}
+/* flow */
+.flow{display:grid;grid-template-columns:1fr auto 1.2fr auto 1fr;align-items:center;gap:0;margin-top:40px}
+.node{padding:22px 20px}
+.node b{display:block;color:#fff;font-weight:400;font-size:15px}
+.node small{display:block;color:var(--muted);margin-top:6px;font-size:11px;text-transform:none;letter-spacing:0}
+.node.gate{border-color:var(--accent);box-shadow:0 0 0 1px rgba(143,160,255,.25),0 0 60px rgba(143,160,255,.12)}
+.node.gate b{color:var(--accent)}
+.wire{width:72px;height:1px;background:linear-gradient(90deg,var(--line),var(--accent),var(--line));position:relative}
+.wire:after{content:"";position:absolute;right:-1px;top:-3px;border:3.5px solid transparent;border-left:6px solid var(--accent)}
+
+/* verdicts */
+.vcard{padding:26px 22px 24px;border-top:2px solid var(--c)}
+.vcard .t{color:var(--c);font-size:12px}
+.vcard h3{margin-top:28px;font-size:20px;font-weight:400;color:#fff;line-height:1.15}
+.vcard p{margin-top:12px;text-transform:none;letter-spacing:0;font-size:13px;line-height:1.55;color:#bdbdbd}
+
+/* code */
+.cmd{display:flex;align-items:flex-start;gap:16px;padding:16px 18px}
+.cmd+.cmd{border-top:0}
+.cmd .c{color:var(--muted);font-size:11px}
+.cmd pre{margin-top:6px;font-family:var(--mono);font-size:13px;color:#fff;text-transform:none;white-space:pre-wrap;word-break:break-word}
+.cmd pre i{color:var(--accent);font-style:normal}
+.cmd .copy{margin-left:auto;flex:none;padding:5px 9px;background:var(--chip);font-size:11px}
+.cmd .copy:hover{background:#e6e6e6;color:#000}
+.code{padding:20px 22px;font-size:13px;line-height:1.7;text-transform:none;white-space:pre;overflow:auto;color:#cfcfcf}
+.code .k{color:var(--accent)}.code .c{color:#5d5d5d}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips span,.chips button{background:var(--chip);padding:5px 9px;font-size:11px;color:#cfcfcf}
+.chips button[aria-pressed=true]{background:#e6e6e6;color:#000}
+.chips span b{color:#fff;font-weight:400}
+ul.facts{list-style:none;display:grid;gap:10px;margin-top:24px}
+ul.facts li{padding-left:18px;position:relative}
+ul.facts li:before{content:"";position:absolute;left:0;top:.5em;width:6px;height:6px;background:var(--accent)}
+
+/* clips */
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:20px}
 .card[hidden]{display:none}
-.thumb{height:160px;border-radius:2px;background:#0a0a0a;overflow:hidden}
+.thumb{aspect-ratio:16/10;background:#0a0a0a;overflow:hidden;border:1px solid var(--line)}
 .thumb video{width:100%;height:100%;object-fit:cover;display:block}
 .meta{display:flex;justify-content:space-between;gap:16px;margin-top:10px;font-size:12px}
 .meta span{white-space:pre-line}
 .meta span:first-child{color:#fff}
 .meta span:last-child{color:var(--muted);text-align:right}
 
-.about{position:absolute;right:90px;top:50%;transform:translateY(-50%);width:380px}
-.about section+section{margin-top:2.2em}
-.about h2{font-size:13px;font-weight:400;color:var(--accent);margin-bottom:1em}
-.about p{text-align:justify;margin-bottom:1em}
-.about ul{list-style:inside;margin-bottom:1em}
-.about a,.about button{display:block;text-decoration:underline;text-underline-offset:3px;margin:4px 0;transition:opacity .3s;text-align:left}
-.about a:hover,.about button:hover{opacity:.7}
-.v-allow{color:var(--allow)}.v-deny{color:var(--deny)}.v-ask{color:var(--ask)}
+/* trust */
+.stat{padding:22px}
+.stat strong{display:block;font-size:clamp(32px,4vw,48px);font-weight:400;color:#fff;letter-spacing:-.02em}
+.stat span{display:block;margin-top:8px;color:var(--muted);font-size:11px}
 
-@media (max-width:1100px){.about{right:24px;width:320px}}
-@media (max-width:760px){
-  .list,.tags{display:none}
-  .about{left:24px;right:24px;bottom:24px;top:auto;width:auto;transform:none}
-  .about p{text-align:left}
-  .about section+section{margin-top:1.4em}
+/* connect */
+#connect .links a{display:block;text-decoration:underline;text-underline-offset:3px;margin:6px 0;font-size:15px}
+#connect .links a:hover{opacity:.7}
+footer{display:flex;justify-content:space-between;gap:16px;margin-top:80px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:11px}
+
+@media (max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
+@media (max-width:860px){
+  .flow{grid-template-columns:1fr;justify-items:stretch}
+  .wire{width:1px;height:32px;justify-self:center;background:linear-gradient(180deg,var(--line),var(--accent),var(--line))}
+  .wire:after{right:-3px;top:auto;bottom:-1px;border:3.5px solid transparent;border-top:6px solid var(--accent)}
+  .g2{grid-template-columns:1fr}
 }
-@media (max-width:760px) and (max-height:700px){.about section.opt{display:none}}
+@media (max-width:760px){
+  nav.top{display:none}
+  .counter{margin-left:auto}
+  section{min-height:auto;padding:96px 20px 56px}
+  #top{min-height:100svh;padding-bottom:72px}
+  .cards{grid-template-columns:1fr}
+  .cmd{flex-direction:column;gap:10px}
+  .cmd .copy{margin-left:0}
+  .scroll-cue{display:none}
+}
 </style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
-<main class="ui">
-  <a class="brand blend" href="#" aria-label="may-i home">
+
+<header>
+  <a class="brand blend" href="#top" aria-label="may-i home">
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M20 8.5 24.5 13 20 17.5 15.5 13z" fill="#fff"/><path d="M15.5 20h9v11h-9z" fill="#fff"/><path d="M11 31.5 15.5 24v7.5zM29 31.5 24.5 24v7.5z" fill="#fff" opacity=".55"/></svg>
     <span><b>MAY-I</b><small>Permission layer for AI agents</small></span>
   </a>
-
-  <div class="counter blend" aria-label="Clips shown"><span id="count">04</span></div>
-
-  <nav class="tags blend" aria-label="Filter clips">
-    <button aria-pressed="true" data-tag="all">All</button>
-    <button aria-pressed="false" data-tag="allow">Allow</button>
-    <button aria-pressed="false" data-tag="deny">Deny</button>
-    <button aria-pressed="false" data-tag="ask">Ask</button>
-    <button aria-pressed="false" data-tag="policy">Policy</button>
-    <button aria-pressed="false" data-tag="packs">Packs</button>
-    <button aria-pressed="false" data-tag="audit">Audit</button>
-    <button aria-pressed="false" data-tag="grants">Grants</button>
-    <button aria-pressed="false" data-tag="stdio">Stdio</button>
-    <button aria-pressed="false" data-tag="local">Local</button>
+  <nav class="top" aria-label="Sections">
+    <a href="#how">How</a>
+    <a href="#verdicts">Verdicts</a>
+    <a href="#install">Install</a>
+    <a href="#policy">Policy</a>
+    <a href="#clips">Clips</a>
+    <a href="#trust">Trust</a>
   </nav>
+  <div class="counter blend" aria-hidden="true"><span id="sec">00</span></div>
+</header>
 
-  <div class="list" aria-label="Clips">
-    <article class="card" data-tags="allow deny ask">
-      <div class="thumb"><video src="/clips/gate.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Three tool calls pass through may-i: one allowed, one denied, one asked"></video></div>
-      <div class="meta"><span>Gate
+<main>
+  <section id="top" data-n="00">
+    <div class="wrap">
+      <h1 class="mark">MAY-I</h1>
+      <p class="tagline">Every tool call, checked first.</p>
+      <p class="lede">may-i sits between your AI agent and its MCP server and checks every tool call against your policy before it runs. Allow it, deny it, or ask a human.</p>
+      <div class="btns">
+        <a class="btn pri" href="#install">Get started -&gt;</a>
+        <a class="btn" href="https://github.com/abhinavallani02-cyber/may-I" target="_blank" rel="noopener">View on GitHub</a>
+      </div>
+    </div>
+    <div class="scroll-cue blend" aria-hidden="true">Scroll ↓</div>
+  </section>
+
+  <section id="how" data-n="01">
+    <div class="wrap">
+      <div class="hd"><span class="n">[01]</span><h2>How it works</h2><span class="r">MCP proxy</span></div>
+      <p class="big">One proxy between the agent and its tools.</p>
+      <p class="lede">Your MCP client talks to may-i over stdio. may-i spawns the real server after <code>--</code>, reads each <code>tools/call</code>, and decides before anything is forwarded.</p>
+      <div class="flow">
+        <div class="node panel"><b>AI agent</b><small>Your MCP client sends tools/call</small></div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="node panel gate"><b>may-i</b><small>Checks the call against policy.yaml, first match wins</small></div>
+        <div class="wire" aria-hidden="true"></div>
+        <div class="node panel"><b>MCP server</b><small>Only receives calls that were allowed</small></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="verdicts" data-n="02">
+    <div class="wrap">
+      <div class="hd"><span class="n">[02]</span><h2>Three verdicts</h2><span class="r">allow / deny / ask</span></div>
+      <p class="big">Every call gets exactly one answer.</p>
+      <div class="grid g3" style="margin-top:40px">
+        <article class="vcard panel" style="--c:var(--allow)"><span class="t">Allow</span><h3>Forwarded untouched</h3><p>The call goes to the server exactly as the agent sent it. The agent never knows may-i is there.</p></article>
+        <article class="vcard panel" style="--c:var(--deny)"><span class="t">Deny</span><h3>Stopped at the proxy</h3><p>The server never sees the request. The agent gets a JSON-RPC error on the same id that names the rule.</p></article>
+        <article class="vcard panel" style="--c:var(--ask)"><span class="t">Ask</span><h3>Pauses for a human</h3><p>The prompt renders in the client's UI via MCP elicitation, or at the terminal. No answer in 30 seconds is a deny.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section id="install" data-n="03">
+    <div class="wrap">
+      <div class="hd"><span class="n">[03]</span><h2>Install</h2><span class="r">npm · mayi-mcp</span></div>
+      <p class="big">One line in front of any MCP server.</p>
+      <p class="lede">Put <code>npx mayi-mcp --</code> before the command you already use. Replace <code>./project</code> with the folder the server should see.</p>
+      <div class="panel" style="margin-top:32px">
+        <div class="cmd"><div><div class="c"># try it, no install</div><pre><i>$</i> npx mayi-mcp -- npx -y @modelcontextprotocol/server-filesystem ./project</pre></div><button class="copy" type="button" data-copy="npx mayi-mcp -- npx -y @modelcontextprotocol/server-filesystem ./project">Copy</button></div>
+        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># or install the mayi command</div><pre><i>$</i> npm install -g mayi-mcp</pre></div><button class="copy" type="button" data-copy="npm install -g mayi-mcp">Copy</button></div>
+        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># a shipped rule pack plus your own policy</div><pre><i>$</i> mayi --rules postgres --policy extra.yaml --audit audit.jsonl -- npx -y @modelcontextprotocol/server-postgres postgresql://localhost/mydb</pre></div><button class="copy" type="button" data-copy="mayi --rules postgres --policy extra.yaml --audit audit.jsonl -- npx -y @modelcontextprotocol/server-postgres postgresql://localhost/mydb">Copy</button></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="policy" data-n="04">
+    <div class="wrap">
+      <div class="hd"><span class="n">[04]</span><h2>Policy</h2><span class="r">policy.yaml</span></div>
+      <div class="grid g2" style="align-items:center;gap:40px">
+        <div>
+          <p class="big">Your rules, in plain YAML.</p>
+          <p class="lede">Rules run top to bottom and the first match wins. Match on a tool-name glob, a <code>path_prefix</code>, or a single SQL statement. With no match, may-i asks.</p>
+          <p class="muted" style="margin:28px 0 10px">Shipped rule packs · --rules</p>
+          <div class="chips"><span><b>filesystem</b> 17</span><span><b>git</b> 10</span><span><b>github</b> 27</span><span><b>postgres</b> 2</span></div>
+        </div>
+        <pre class="code panel" aria-label="Example policy.yaml"><span class="k">rules</span>:
+  - <span class="k">tool</span>: read_*
+    <span class="k">action</span>: <span class="v-allow">allow</span>
+
+  - <span class="k">tool</span>: write_file
+    <span class="k">path_prefix</span>: /etc
+    <span class="k">action</span>: <span class="v-deny">deny</span>
+
+  - <span class="k">tool</span>: query
+    <span class="k">sql</span>:
+      <span class="k">single</span>: select
+    <span class="k">action</span>: <span class="v-allow">allow</span>
+
+  - <span class="k">tool</span>: write_*
+    <span class="k">action</span>: <span class="v-ask">ask</span>
+
+  <span class="c"># anything else</span>
+  - <span class="k">tool</span>: "*"
+    <span class="k">action</span>: <span class="v-ask">ask</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="clips" data-n="05">
+    <div class="wrap">
+      <div class="hd"><span class="n">[05]</span><h2>Clips</h2><span class="r"><span id="count">04</span> shown</span></div>
+      <nav class="chips" aria-label="Filter clips">
+        <button aria-pressed="true" data-tag="all">All</button>
+        <button aria-pressed="false" data-tag="allow">Allow</button>
+        <button aria-pressed="false" data-tag="deny">Deny</button>
+        <button aria-pressed="false" data-tag="ask">Ask</button>
+        <button aria-pressed="false" data-tag="policy">Policy</button>
+        <button aria-pressed="false" data-tag="packs">Packs</button>
+        <button aria-pressed="false" data-tag="audit">Audit</button>
+        <button aria-pressed="false" data-tag="grants">Grants</button>
+        <button aria-pressed="false" data-tag="stdio">Stdio</button>
+        <button aria-pressed="false" data-tag="local">Local</button>
+      </nav>
+      <div class="cards">
+        <article class="card" data-tags="allow deny ask">
+          <div class="thumb"><video src="/clips/gate.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Three tool calls pass through may-i: one allowed, one denied, one asked"></video></div>
+          <div class="meta"><span>Gate
 verdicts</span><span>Every call
 checked first</span></div>
-    </article>
-    <article class="card" data-tags="stdio local packs">
-      <div class="thumb"><video src="/clips/install.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Typing npx mayi-mcp in front of an MCP server"></video></div>
-      <div class="meta"><span>One line
+        </article>
+        <article class="card" data-tags="stdio local packs">
+          <div class="thumb"><video src="/clips/install.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Typing npx mayi-mcp in front of an MCP server"></video></div>
+          <div class="meta"><span>One line
 install</span><span>npx mayi-mcp
 -- your server</span></div>
-    </article>
-    <article class="card" data-tags="policy allow deny ask packs">
-      <div class="thumb"><video src="/clips/policy.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Writing allow, deny and ask rules in policy.yaml"></video></div>
-      <div class="meta"><span>Policy
+        </article>
+        <article class="card" data-tags="policy allow deny ask packs">
+          <div class="thumb"><video src="/clips/policy.mp4" autoplay muted loop playsinline preload="metadata" aria-label="Writing allow, deny and ask rules in policy.yaml"></video></div>
+          <div class="meta"><span>Policy
 yaml</span><span>First match
 wins</span></div>
-    </article>
-    <article class="card" data-tags="ask audit grants local">
-      <div class="thumb"><video src="/clips/audit.mp4" autoplay muted loop playsinline preload="metadata" aria-label="A human approves an ask and the verdict is written to audit.jsonl"></video></div>
-      <div class="meta"><span>Ask
+        </article>
+        <article class="card" data-tags="ask audit grants local">
+          <div class="thumb"><video src="/clips/audit.mp4" autoplay muted loop playsinline preload="metadata" aria-label="A human approves an ask and the verdict is written to audit.jsonl"></video></div>
+          <div class="meta"><span>Ask
 audit</span><span>Human decides
 logged as jsonl</span></div>
-    </article>
-  </div>
+        </article>
+      </div>
+    </div>
+  </section>
 
-  <div class="about blend">
-    <section>
-      <h2>[info]</h2>
-      <p>may-i sits between your AI agent and its MCP server and checks every tool call against your policy before it runs.</p>
-    </section>
-    <section class="opt">
-      <h2>[verdicts]</h2>
-      <p><span class="v-allow">Allow</span> forwards the call untouched. <span class="v-deny">Deny</span> stops it at the proxy, so the server never sees it. <span class="v-ask">Ask</span> waits for a human. No answer in 30 seconds is a deny.</p>
-    </section>
-    <section class="opt">
-      <h2>[built in]</h2>
-      <ul>
-        <li>YAML policy, first match wins</li>
-        <li>Rule packs: filesystem, git, github, postgres</li>
-        <li>Every verdict in audit.jsonl</li>
-        <li>Local by default, no model in the path</li>
+  <section id="trust" data-n="06">
+    <div class="wrap">
+      <div class="hd"><span class="n">[06]</span><h2>Trust</h2><span class="r">local · audited · tested</span></div>
+      <p class="big">Small, local, and on the record.</p>
+      <div class="grid g3" style="margin-top:40px">
+        <div class="stat panel"><strong>0</strong><span>Network calls or models in the default stdio decision path</span></div>
+        <div class="stat panel"><strong>audit.jsonl</strong><span>Every verdict, one JSON line. Arguments only with --audit-include-args</span></div>
+        <div class="stat panel"><strong>Fail closed</strong><span>Timeout, error, or no terminal to ask on means deny</span></div>
+      </div>
+      <ul class="facts">
+        <li>Remembered approvals expire after --grant-ttl, 1800 seconds by default</li>
+        <li>Remote HTTP and SSE servers via --upstream-url</li>
+        <li>Open source under the MIT license</li>
       </ul>
-    </section>
-    <section>
-      <h2>[connect]</h2>
-      <button id="copy" type="button" data-copy="npx mayi-mcp -- npx -y @modelcontextprotocol/server-filesystem ./project">Install -&gt; npx mayi-mcp · <span>Copy</span></button>
-      <a href="https://github.com/abhinavallani02-cyber/may-I" target="_blank" rel="noopener">GitHub -&gt; abhinavallani02-cyber/may-I</a>
-      <a href="https://www.npmjs.com/package/mayi-mcp" target="_blank" rel="noopener">npm -&gt; mayi-mcp</a>
-    </section>
-  </div>
+    </div>
+  </section>
+
+  <section id="connect" data-n="07">
+    <div class="wrap">
+      <div class="hd"><span class="n">[07]</span><h2>Connect</h2><span class="r">MIT</span></div>
+      <p class="big">Put may-i in front of your agent today.</p>
+      <div class="btns">
+        <a class="btn pri" href="#install">npx mayi-mcp -&gt;</a>
+      </div>
+      <div class="links" style="margin-top:40px">
+        <a href="https://github.com/abhinavallani02-cyber/may-I" target="_blank" rel="noopener">GitHub -&gt; abhinavallani02-cyber/may-I</a>
+        <a href="https://www.npmjs.com/package/mayi-mcp" target="_blank" rel="noopener">npm -&gt; mayi-mcp</a>
+        <a href="https://github.com/abhinavallani02-cyber/may-I#readme" target="_blank" rel="noopener">Docs -&gt; README</a>
+      </div>
+      <footer><span>May-I · permission layer for AI agents</span><span>MIT license</span></footer>
+    </div>
+  </section>
 </main>
 <script type="module" src="/src/main.ts"></script>
 </body>

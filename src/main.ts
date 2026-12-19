@@ -91,7 +91,7 @@ void main() {
 }`;
 
 const pointFrag = /* glsl */ `
-uniform sampler2D tMatcap; uniform float uTime; uniform vec3 uTint;
+uniform sampler2D tMatcap; uniform float uTime, uDim; uniform vec3 uTint;
 varying vec4 vR; varying float vScale;
 vec3 softLight(vec3 a, vec3 b) { return mix(2.0 * a * b + a * a * (1.0 - 2.0 * b), sqrt(a) * (2.0 * b - 1.0) + 2.0 * a * (1.0 - b), step(0.5, b)); }
 vec3 overlay(vec3 a, vec3 b) { return mix(2.0 * a * b, 1.0 - 2.0 * (1.0 - a) * (1.0 - b), step(0.5, a)); }
@@ -104,7 +104,7 @@ void main() {
   vec2 rc = mat2(cos(a), -sin(a), sin(a), cos(a)) * c;
   vec3 mc = texture2D(tMatcap, rc * 0.5 + 0.5).rgb;
   vec3 col = mix(base, softLight(base, mc), 0.8);
-  col = mix(col, overlay(col, mc), 0.2) * 0.62;
+  col = mix(col, overlay(col, mc), 0.2) * 0.62 * uDim;
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -206,7 +206,7 @@ function start(r: THREE.WebGLRenderer) {
   const ptsMat = new THREE.ShaderMaterial({
     vertexShader: pointVert,
     fragmentShader: pointFrag,
-    uniforms: { tPos: { value: originTex }, tMatcap: { value: matcap() }, uTime: { value: 0 }, uDPR: { value: dpr }, uTint: { value: TINT } },
+    uniforms: { tPos: { value: originTex }, tMatcap: { value: matcap() }, uTime: { value: 0 }, uDPR: { value: dpr }, uTint: { value: TINT }, uDim: { value: 1 } },
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthTest: true,
@@ -215,6 +215,14 @@ function start(r: THREE.WebGLRenderer) {
   const points = new THREE.Points(geo, ptsMat);
   points.frustumCulled = false;
   group.add(points);
+
+  /* scroll: turn the ring and dim it behind content */
+  const baseRotY = group.rotation.y;
+  const scrollState = () => {
+    const vh = window.innerHeight;
+    const max = Math.max(1, document.documentElement.scrollHeight - vh);
+    return { p: window.scrollY / max, first: Math.min(1, window.scrollY / vh) };
+  };
 
   /* input */
   const mouse = new THREE.Vector2(window.innerWidth / 2, window.innerHeight / 2);
@@ -279,6 +287,9 @@ function start(r: THREE.WebGLRenderer) {
     fluid.step(1 / 60);
 
     /* particles */
+    const sc = scrollState();
+    group.rotation.y = baseRotY + sc.p * 1.4;
+    ptsMat.uniforms.uDim.value = 1 - 0.45 * sc.first;
     group.updateMatrixWorld();
     projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     const u = simMat.uniforms;
@@ -304,7 +315,7 @@ function start(r: THREE.WebGLRenderer) {
 }
 
 /* ---------------- UI ---------------- */
-const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('.tags button'));
+const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('#clips .chips button'));
 const cards = Array.from(document.querySelectorAll<HTMLElement>('.card'));
 const counter = document.getElementById('count')!;
 const setCount = (n: number) => (counter.textContent = String(n).padStart(2, '0'));
@@ -323,29 +334,50 @@ chips.forEach((chip) =>
   }),
 );
 
-const copy = document.getElementById('copy') as HTMLButtonElement | null;
-copy?.addEventListener('click', async () => {
-  const text = copy.dataset.copy || '';
+const sec = document.getElementById('sec')!;
+const navLinks = Array.from(document.querySelectorAll<HTMLAnchorElement>('nav.top a'));
+const io = new IntersectionObserver(
+  (entries) =>
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const el = e.target as HTMLElement;
+      sec.textContent = el.dataset.n || '00';
+      navLinks.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${el.id}`));
+    }),
+  { rootMargin: '-45% 0px -45% 0px' },
+);
+document.querySelectorAll<HTMLElement>('main section').forEach((el) => io.observe(el));
+
+function copyFallback(text: string) {
+  const prev = document.activeElement as HTMLElement | null;
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.cssText = 'position:fixed;opacity:0';
+  document.body.appendChild(ta);
+  ta.select();
   let ok = false;
   try {
-    await navigator.clipboard.writeText(text);
-    ok = true;
+    ok = document.execCommand('copy');
   } catch {
-    const prev = document.activeElement as HTMLElement | null;
-    const ta = document.createElement('textarea');
-    ta.value = text;
-    ta.style.cssText = 'position:fixed;opacity:0';
-    document.body.appendChild(ta);
-    ta.select();
-    try {
-      ok = document.execCommand('copy');
-    } catch {
-      ok = false;
-    }
-    ta.remove();
-    prev?.focus();
+    ok = false;
   }
-  const label = copy.querySelector('span')!;
-  label.textContent = ok ? 'Copied' : 'Select to copy';
-  window.setTimeout(() => (label.textContent = 'Copy'), 1600);
-});
+  ta.remove();
+  prev?.focus();
+  return ok;
+}
+
+document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) =>
+  b.addEventListener('click', async () => {
+    const text = b.dataset.copy || '';
+    let ok = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      ok = true;
+    } catch {
+      ok = copyFallback(text);
+    }
+    b.textContent = ok ? 'Copied' : 'Select & copy';
+    window.setTimeout(() => (b.textContent = 'Copy'), 1600);
+  }),
+);
