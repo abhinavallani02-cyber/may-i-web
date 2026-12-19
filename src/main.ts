@@ -256,40 +256,9 @@ function start(r: THREE.WebGLRenderer) {
     }
   });
 
-  function frame(now: number) {
-    const dt = Math.min(0.05, (now - prev) / 1000);
-    prev = now;
-    t += reduce ? 0 : dt;
-    const hz = reduce ? 1 : dt * 60;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-
-    /* gaze camera */
-    target.set(base.x + ((mouse.x / w) * 2 - 1) * -1, base.y + ((mouse.y / h) * 2 - 1) * 2, base.z);
-    camera.position.lerp(target, reduce ? 1 : 0.05);
-    camera.lookAt(0, 0, 0);
-    camera.updateMatrixWorld();
-
-    /* fluid */
-    const len = mouse.distanceTo(last);
-    if (len > 0.01 && !reduce) {
-      const radius = mapc(len, 0, 5, 0, 60) * (mobile ? 0.48 : 0.6);
-      const mult = mapc(len, 0, 15, 0, 10);
-      const from = now - lastSplat > 50 ? mouse : last;
-      pA.set(from.x / w, 1 - from.y / h);
-      pB.set(mouse.x / w, 1 - mouse.y / h);
-      force.set((mouse.x - last.x) * mult, -(mouse.y - last.y) * mult);
-      fluid.splat(pA, pB, force, (radius / 200) * 0.25 + 1e-4, w / h);
-      lastSplat = now;
-    }
-    last.copy(mouse);
-    fluid.step(1 / 60);
-
-    /* particles */
-    const sc = scrollState();
-    group.rotation.y = baseRotY + sc.p * 1.4;
-    ptsMat.uniforms.uDim.value = 1 - 0.45 * sc.first;
+  function simStep(hz: number) {
     group.updateMatrixWorld();
+    camera.updateMatrixWorld();
     projView.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     const u = simMat.uniforms;
     u.tVel.value = fluid.velocity.read.texture;
@@ -304,10 +273,65 @@ function start(r: THREE.WebGLRenderer) {
     [rtA, rtB] = [rtB, rtA];
     u.tPos.value = rtA.texture;
     ptsMat.uniforms.tPos.value = rtA.texture;
-    ptsMat.uniforms.uTime.value = t;
+  }
 
+  function draw() {
+    ptsMat.uniforms.uDim.value = 1 - 0.45 * scrollState().first;
+    ptsMat.uniforms.uTime.value = t;
     r.setRenderTarget(null);
     r.render(scene, camera);
+  }
+
+  if (reduce) {
+    /* settle the cloud onto its shape once, then draw a still frame only when the page changes */
+    for (let i = 0; i < 240; i++) simStep(1);
+    let dirty = true;
+    const mark = () => {
+      if (dirty) return;
+      dirty = true;
+      requestAnimationFrame(() => {
+        dirty = false;
+        draw();
+      });
+    };
+    window.addEventListener('scroll', mark, { passive: true });
+    window.addEventListener('resize', mark);
+    dirty = false;
+    draw();
+    return;
+  }
+
+  function frame(now: number) {
+    const dt = Math.min(0.05, (now - prev) / 1000);
+    prev = now;
+    t += dt;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+
+    /* gaze camera */
+    target.set(base.x + ((mouse.x / w) * 2 - 1) * -1, base.y + ((mouse.y / h) * 2 - 1) * 2, base.z);
+    camera.position.lerp(target, 0.05);
+    camera.lookAt(0, 0, 0);
+
+    /* fluid */
+    const len = mouse.distanceTo(last);
+    if (len > 0.01) {
+      const radius = mapc(len, 0, 5, 0, 60) * (mobile ? 0.48 : 0.6);
+      const mult = mapc(len, 0, 15, 0, 10);
+      const from = now - lastSplat > 50 ? mouse : last;
+      pA.set(from.x / w, 1 - from.y / h);
+      pB.set(mouse.x / w, 1 - mouse.y / h);
+      force.set((mouse.x - last.x) * mult, -(mouse.y - last.y) * mult);
+      fluid.splat(pA, pB, force, (radius / 200) * 0.25 + 1e-4, w / h);
+      lastSplat = now;
+    }
+    last.copy(mouse);
+    fluid.step(1 / 60);
+
+    /* particles */
+    group.rotation.y = baseRotY + scrollState().p * 1.4;
+    simStep(dt * 60);
+    draw();
     raf = requestAnimationFrame(frame);
   }
   raf = requestAnimationFrame(frame);
@@ -380,3 +404,11 @@ document.querySelectorAll<HTMLButtonElement>('.copy').forEach((b) =>
     window.setTimeout(() => (b.textContent = 'Copy'), 1600);
   }),
 );
+
+if (reduce) {
+  document.querySelectorAll<HTMLVideoElement>('.thumb video').forEach((v) => {
+    v.autoplay = false;
+    v.pause();
+    v.controls = true;
+  });
+}
