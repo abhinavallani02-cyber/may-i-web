@@ -90,7 +90,7 @@ code,pre{font-family:var(--mono)}
 @keyframes drip{0%{transform:scaleY(0);transform-origin:top}45%{transform:scaleY(1);transform-origin:top}55%{transform:scaleY(1);transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 
 /* ---------- dashboard ---------- */
-.dash-wrap{position:absolute;left:50%;top:calc(50% - 90*var(--u));width:calc(1262*var(--u));margin-left:calc(-631*var(--u));perspective:calc(1400*var(--u));opacity:0;pointer-events:none}
+.dash-wrap{position:absolute;transform-origin:50% 0;left:50%;top:calc(50% - 90*var(--u));width:calc(1262*var(--u));margin-left:calc(-631*var(--u));perspective:calc(1400*var(--u));opacity:0;pointer-events:none}
 .dash-wrap.live{pointer-events:auto}
 .dash{transform-origin:50% 0;background:#0b0d16;border:1px solid rgba(255,255,255,.07);border-radius:calc(16*var(--u));display:grid;grid-template-columns:calc(210*var(--u)) 1fr;overflow:hidden;box-shadow:0 -30px 120px -30px rgba(109,132,255,.35),0 40px 80px rgba(0,0,0,.6);font-size:calc(13*var(--u))}
 .side{border-right:1px solid var(--line);padding:calc(22*var(--u)) calc(14*var(--u));display:flex;flex-direction:column;gap:calc(4*var(--u))}
