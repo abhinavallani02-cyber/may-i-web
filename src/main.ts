@@ -76,12 +76,13 @@ void main() {
 const quadVert = /* glsl */ `varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
 const pointVert = /* glsl */ `
-uniform sampler2D tPos; uniform float uDPR;
+uniform sampler2D tPos; uniform float uDPR, uIntro;
 attribute vec4 rnd;
 varying vec4 vR; varying float vScale;
 void main() {
   vec3 p = texture2D(tPos, position.xy).xyz;
   p *= mix(1.0, 1.5, pow(rnd.y, 150.0));
+  p *= 1.0 + (1.0 - uIntro) * (0.6 + rnd.x * 2.4);
   vec4 mv = modelViewMatrix * vec4(p, 1.0);
   float dist = length(mv.xyz);
   vScale = smoothstep(3.0, 15.0, dist) * mix(0.5, 1.0, rnd.z);
@@ -206,7 +207,7 @@ function start(r: THREE.WebGLRenderer) {
   const ptsMat = new THREE.ShaderMaterial({
     vertexShader: pointVert,
     fragmentShader: pointFrag,
-    uniforms: { tPos: { value: originTex }, tMatcap: { value: matcap() }, uTime: { value: 0 }, uDPR: { value: dpr }, uTint: { value: TINT }, uDim: { value: 1 } },
+    uniforms: { tPos: { value: originTex }, tMatcap: { value: matcap() }, uTime: { value: 0 }, uDPR: { value: dpr }, uTint: { value: TINT }, uDim: { value: 1 }, uIntro: { value: reduce ? 1 : 0 } },
     transparent: true,
     blending: THREE.AdditiveBlending,
     depthTest: true,
@@ -276,8 +277,13 @@ function start(r: THREE.WebGLRenderer) {
     ptsMat.uniforms.tPos.value = rtA.texture;
   }
 
+  const born = performance.now();
   function draw() {
-    ptsMat.uniforms.uDim.value = 1 - 0.45 * scrollState().first;
+    /* opening: the cloud gathers from a wide scatter as the cover lifts */
+    const k = reduce ? 1 : Math.min(1, Math.max(0, (performance.now() - born) / 1000 - 1.2) / 2.6);
+    const intro = 1 - Math.pow(1 - k, 4);
+    ptsMat.uniforms.uIntro.value = intro;
+    ptsMat.uniforms.uDim.value = (1 - 0.45 * scrollState().first) * (0.15 + 0.85 * intro);
     ptsMat.uniforms.uTime.value = t;
     r.setRenderTarget(null);
     r.render(scene, camera);
@@ -379,6 +385,19 @@ const io = new IntersectionObserver(
   { rootMargin: '-45% 0px -45% 0px' },
 );
 document.querySelectorAll<HTMLElement>('main section').forEach((el) => io.observe(el));
+
+/* tiles rise in as they enter the viewport */
+const revealIO = new IntersectionObserver(
+  (entries) =>
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('in');
+      revealIO.unobserve(e.target);
+    }),
+  { rootMargin: '0px 0px -8% 0px' },
+);
+document.documentElement.classList.add('reveal');
+document.querySelectorAll<HTMLElement>('[data-r]').forEach((el) => revealIO.observe(el));
 
 function copyFallback(text: string) {
   const prev = document.activeElement as HTMLElement | null;
