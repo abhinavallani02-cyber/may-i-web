@@ -9,7 +9,7 @@
 <style>
 :root{--accent:#8fa0ff;--text:#dddddd;--muted:#8a8a8a;--chip:#1c1c1c;--line:#2a2a2a;--panel:rgba(6,6,8,.62);--allow:#35dfb4;--deny:#ff5c6c;--ask:#f5b83d;--mono:"SF Mono","Menlo","Consolas","Liberation Mono",monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-html{background:#000;scroll-behavior:smooth;scroll-padding-top:80px}
+html{background:#000;scroll-behavior:smooth;scroll-padding-top:100px}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 body{color:var(--text);font-family:var(--mono);font-size:13px;line-height:1.35;letter-spacing:.02em;text-transform:uppercase;-webkit-font-smoothing:antialiased;background:#000}
 #bg{position:fixed;inset:0;width:100vw;height:100vh;z-index:0;display:block}
@@ -18,7 +18,7 @@ button{font:inherit;letter-spacing:inherit;text-transform:inherit;color:inherit;
 :focus-visible{outline:1px solid var(--accent);outline-offset:3px}
 .blend{mix-blend-mode:plus-lighter}
 
-header{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:24px;padding:20px 24px;pointer-events:none}
+header{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:24px;padding:16px 24px;pointer-events:none;background:linear-gradient(rgba(0,0,0,.92),rgba(0,0,0,.78));backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid rgba(255,255,255,.06)}
 header>*{pointer-events:auto}
 .brand{display:flex;gap:14px;align-items:center;text-decoration:none}
 .brand svg{width:40px;height:40px;flex:none}
@@ -134,7 +134,7 @@ footer{display:flex;justify-content:space-between;gap:16px;margin-top:80px;paddi
 <canvas id="bg" aria-hidden="true"></canvas>
 
 <header>
-  <a class="brand blend" href="#top" aria-label="may-i home">
+  <a class="brand" href="#top" aria-label="may-i home">
     <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18.5" fill="none" stroke="#fff" stroke-width="1.6"/><path d="M20 8.5 24.5 13 20 17.5 15.5 13z" fill="#fff"/><path d="M15.5 20h9v11h-9z" fill="#fff"/><path d="M11 31.5 15.5 24v7.5zM29 31.5 24.5 24v7.5z" fill="#fff" opacity=".55"/></svg>
     <span><b>MAY-I</b><small>Permission layer for AI agents</small></span>
   </a>
@@ -146,7 +146,7 @@ footer{display:flex;justify-content:space-between;gap:16px;margin-top:80px;paddi
     <a href="#clips">Clips</a>
     <a href="#trust">Trust</a>
   </nav>
-  <div class="counter blend" aria-hidden="true"><span id="sec">00</span></div>
+  <div class="counter" aria-hidden="true"><span id="sec">00</span></div>
 </header>
 
 <main>
