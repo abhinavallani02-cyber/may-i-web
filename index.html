@@ -331,7 +331,7 @@ header{animation:drop .8s cubic-bezier(.2,.7,.2,1) 1.9s both}
             <li>Runs on 127.0.0.1 only and needs the token in the link may-i prints.</li>
             <li>No answer in 30 seconds is still a deny.</li>
           </ul>
-          <div class="btns"><a class="btn" href="https://github.com/abhinavallani02-cyber/may-I/pull/7" target="_blank" rel="noopener">See the pull request -&gt;</a></div>
+          <div class="btns"><a class="btn" href="https://github.com/abhinavallani02-cyber/may-I#dashboard" target="_blank" rel="noopener">Read the docs -&gt;</a></div>
         </div>
         <div class="panel dash" data-r style="--i:1" role="img" aria-label="Illustration of the may-i approval dashboard: an edit_file call waiting with a diff preview and Approve, Approve and remember, and Deny buttons, above a list of recent decisions.">
           <div class="bar" aria-hidden="true"><b>may-i</b><span>approval dashboard</span><span class="live">live</span></div>
@@ -352,6 +352,14 @@ edits[1 of 1]: -2 lines  +3 lines
             <div><time>08:56:13</time><span>list_directory</span><span class="pill" style="--c:var(--allow)">allow</span></div>
           </div>
         </div>
+      </div>
+      <div class="tile" data-r style="margin-top:16px">
+        <p class="lede"><b style="color:#fff;font-weight:400">How to open it.</b> No account and no sign-up: the dashboard is a page may-i serves from your own computer while it runs. Until the next npm release, run it from the repository. You need Node and git.</p>
+      </div>
+      <div class="panel" data-r style="margin-top:16px;--i:1">
+        <div class="cmd"><div><div class="c"># 1. get the code and its dependencies</div><pre><i>$</i> git clone https://github.com/abhinavallani02-cyber/may-I &amp;&amp; cd may-I &amp;&amp; npm install</pre></div><button class="copy" type="button" data-copy="git clone https://github.com/abhinavallani02-cyber/may-I &amp;&amp; cd may-I &amp;&amp; npm install">Copy</button></div>
+        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># 2. start may-i with the dashboard in front of your server</div><pre><i>$</i> node mayi.mjs --dashboard --policy policy.yaml -- npx -y @modelcontextprotocol/server-filesystem .</pre></div><button class="copy" type="button" data-copy="node mayi.mjs --dashboard --policy policy.yaml -- npx -y @modelcontextprotocol/server-filesystem .">Copy</button></div>
+        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># 3. your browser opens the page. If it does not, open the link may-i prints</div><pre>[CONFIG] dashboard: http://127.0.0.1:7421/?token=...</pre></div></div>
       </div>
     </div>
   </section>
