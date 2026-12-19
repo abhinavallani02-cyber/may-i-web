@@ -247,17 +247,16 @@ function start(r: THREE.WebGLRenderer) {
 
   let prev = performance.now();
   let t = 0;
-  let running = true;
+  let raf = 0;
   document.addEventListener('visibilitychange', () => {
-    running = !document.hidden;
-    if (running) {
+    cancelAnimationFrame(raf);
+    if (!document.hidden) {
       prev = performance.now();
-      requestAnimationFrame(frame);
+      raf = requestAnimationFrame(frame);
     }
   });
 
   function frame(now: number) {
-    if (!running) return;
     const dt = Math.min(0.05, (now - prev) / 1000);
     prev = now;
     t += reduce ? 0 : dt;
@@ -309,9 +308,9 @@ function start(r: THREE.WebGLRenderer) {
 
     r.setRenderTarget(null);
     r.render(scene, camera);
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
-  requestAnimationFrame(frame);
+  raf = requestAnimationFrame(frame);
 }
 
 /* ---------------- UI ---------------- */
