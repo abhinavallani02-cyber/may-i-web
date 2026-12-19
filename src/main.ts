@@ -447,7 +447,7 @@ function frame(now: number) {
   const tI = (now - t0) / 1000;
   dom(tau, tI, now);
   const inView = window.scrollY < storyTop + storyLen + vh;
-  if (inView) scene(tau, tI, now / 1000);
+  if (inView) scene(tau, tI, reduce ? 0 : now / 1000);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
