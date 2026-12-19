@@ -354,12 +354,12 @@ edits[1 of 1]: -2 lines  +3 lines
         </div>
       </div>
       <div class="tile" data-r style="margin-top:16px">
-        <p class="lede"><b style="color:#fff;font-weight:400">How to open it.</b> No account and no sign-up: the dashboard is a page may-i serves from your own computer while it runs. Until the next npm release, run it from the repository. You need Node and git.</p>
+        <p class="lede"><b style="color:#fff;font-weight:400">Run this and the dashboard opens.</b> No account and no sign-up: it is a page may-i serves from your own computer while it runs. You need Node and git.</p>
       </div>
       <div class="panel" data-r style="margin-top:16px;--i:1">
-        <div class="cmd"><div><div class="c"># 1. get the code and its dependencies</div><pre><i>$</i> git clone https://github.com/abhinavallani02-cyber/may-I &amp;&amp; cd may-I &amp;&amp; npm install</pre></div><button class="copy" type="button" data-copy="git clone https://github.com/abhinavallani02-cyber/may-I &amp;&amp; cd may-I &amp;&amp; npm install">Copy</button></div>
-        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># 2. start may-i with the dashboard in front of your server</div><pre><i>$</i> node mayi.mjs --dashboard --policy policy.yaml -- npx -y @modelcontextprotocol/server-filesystem .</pre></div><button class="copy" type="button" data-copy="node mayi.mjs --dashboard --policy policy.yaml -- npx -y @modelcontextprotocol/server-filesystem .">Copy</button></div>
-        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># 3. your browser opens the page. If it does not, open the link may-i prints</div><pre>[CONFIG] dashboard: http://127.0.0.1:7421/?token=...</pre></div></div>
+        <div class="cmd"><div><div class="c"># run this in a terminal: your browser opens the dashboard</div><pre><i>$</i> git clone https://github.com/abhinavallani02-cyber/may-I &amp;&amp; cd may-I &amp;&amp; npm install &amp;&amp; node mayi.mjs --dashboard --policy policy.yaml -- npx -y @modelcontextprotocol/server-filesystem .</pre></div><button class="copy" type="button" data-copy="git clone https://github.com/abhinavallani02-cyber/may-I &amp;&amp; cd may-I &amp;&amp; npm install &amp;&amp; node mayi.mjs --dashboard --policy policy.yaml -- npx -y @modelcontextprotocol/server-filesystem .">Copy</button></div>
+        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># the page stays empty until an agent calls a tool. To see approval cards now, stop it (Ctrl+C) and run</div><pre><i>$</i> node try-dashboard.mjs</pre></div><button class="copy" type="button" data-copy="node try-dashboard.mjs">Copy</button></div>
+        <div class="cmd" style="border-top:1px solid var(--line)"><div><div class="c"># if no tab opens, open the link may-i prints</div><pre>[CONFIG] dashboard: http://127.0.0.1:7421/?token=...</pre></div></div>
       </div>
     </div>
   </section>
