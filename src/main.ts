@@ -183,6 +183,8 @@ let storyTop = 0;
 let storyLen = 0;
 let portrait = false;
 let narrow = false;
+let dashFit = 1;
+let dashShift = 0;
 let sSm = 0;
 let lastNow = performance.now();
 const t0 = performance.now();
@@ -197,6 +199,11 @@ function layout() {
   portrait = vw <= 820 || vw / vh < 1;
   narrow = vw < 600;
   if (gl) gl.resize(vw, vh);
+  const top = dashWrap.offsetTop;
+  const h = dashWrap.offsetHeight;
+  const minTop = 72;
+  dashFit = Math.min(1, (vh - 16 - minTop) / h);
+  dashShift = Math.max(minTop - top, Math.min(0, vh - 16 - (top + h * dashFit)));
 }
 layout();
 window.addEventListener('resize', layout);
@@ -420,7 +427,7 @@ function dom(tau: number, tI: number, now: number) {
   // dashboard
   const rise = T.dashRise(tau);
   dashWrap.style.opacity = String(T.dashIn(tau));
-  dashWrap.style.transform = `translate3d(0,${(1 - rise) * 0.62 * vh}px,0)`;
+  dashWrap.style.transform = `translate3d(0,${(1 - rise) * 0.62 * vh + dashShift}px,0) scale(${dashFit})`;
   dash.style.transform = `rotateX(${48 * (1 - rise)}deg)`;
   dashWrap.classList.toggle('live', rise > 0.9);
 
