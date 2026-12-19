@@ -331,6 +331,7 @@ copy?.addEventListener('click', async () => {
     await navigator.clipboard.writeText(text);
     ok = true;
   } catch {
+    const prev = document.activeElement as HTMLElement | null;
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.cssText = 'position:fixed;opacity:0';
@@ -342,6 +343,7 @@ copy?.addEventListener('click', async () => {
       ok = false;
     }
     ta.remove();
+    prev?.focus();
   }
   const label = copy.querySelector('span')!;
   label.textContent = ok ? 'Copied' : 'Select to copy';
