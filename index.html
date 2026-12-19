@@ -112,6 +112,33 @@ ul.facts li:before{content:"";position:absolute;left:0;top:.5em;width:6px;height
 .meta span:first-child{color:#fff}
 .meta span:last-child{color:var(--muted);text-align:right}
 
+/* dashboard */
+#dashboard .g2{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:start}
+#dashboard .soon{display:inline-block;margin-bottom:18px;padding:5px 10px;border-radius:999px;border:1px solid var(--ask);color:var(--ask);font-size:10px}
+#dashboard ul.facts{text-transform:none;letter-spacing:0;font-size:13px;line-height:1.5;color:#bdbdbd}
+.dash{padding:14px;display:grid;gap:12px;text-transform:none;letter-spacing:0}
+.dash .bar{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.dash .bar b{font-weight:400;color:#fff}
+.dash .bar .live{margin-left:auto;display:flex;align-items:center;gap:6px}
+.dash .bar .live:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--allow);box-shadow:0 0 10px var(--allow)}
+.dash .ask{position:relative;overflow:hidden;border-radius:14px;border:1px solid rgba(245,184,61,.45);background:rgba(0,0,0,.35);padding:16px}
+.dash .ask:before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--ask);transform-origin:0 50%;animation:dashCount 12s linear infinite}
+@keyframes dashCount{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.dash .ask .top{display:flex;align-items:center;gap:10px;font-size:15px;color:#fff}
+.dash .pill{padding:2px 8px;border-radius:999px;border:1px solid var(--c);color:var(--c);font-size:10px}
+.dash .ask .top span:last-child{margin-left:auto;color:var(--ask);font-size:11px}
+.dash pre{margin-top:12px;padding:12px;border-radius:10px;background:rgba(0,0,0,.5);border:1px solid var(--line);font-family:var(--mono);font-size:12px;line-height:1.6;color:#cfcfcf;white-space:pre-wrap;word-break:break-word}
+.dash pre .d{color:var(--deny)}
+.dash pre .a{color:var(--allow)}
+.dash .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.dash .acts span{padding:8px 13px;border-radius:999px;border:1px solid rgba(255,255,255,.16);font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#fff}
+.dash .acts span:first-child{background:var(--allow);border-color:var(--allow);color:#00140e}
+.dash .acts span:last-child{border-color:rgba(255,92,108,.5);color:var(--deny)}
+.dash .feed{display:grid;gap:8px;font-size:12px}
+.dash .feed div{display:flex;align-items:center;gap:10px;color:#fff}
+.dash .feed time{color:var(--muted);font-size:11px}
+.dash .feed .pill{margin-left:auto}
+
 /* trust */
 .stat{padding:22px}
 .stat strong{display:block;font-size:clamp(32px,4vw,48px);font-weight:400;color:#fff;letter-spacing:-.02em}
@@ -145,12 +172,13 @@ header{animation:drop .8s cubic-bezier(.2,.7,.2,1) 1.9s both}
 .reveal [data-r]{opacity:0;transform:translateY(28px) scale(.985);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1);transition-delay:calc(var(--i,0)*80ms)}
 .reveal [data-r].in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){
+  .dash .ask:before{animation:none}
   #intro{display:none}
   header,#top .mark,#top .tile,#top .scroll-cue{animation:none}
   .reveal [data-r]{opacity:1;transform:none;transition:none}
 }
 
-@media (max-width:1100px){.cards{grid-template-columns:repeat(2,1fr)}.g3,#connect .links{grid-template-columns:1fr}}
+@media (max-width:1100px){#dashboard .g2{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,1fr)}.g3,#connect .links{grid-template-columns:1fr}}
 @media (max-width:860px){
   .flow{grid-template-columns:1fr;justify-items:stretch}
   .wire{width:1px;height:32px;justify-self:center;background:linear-gradient(180deg,var(--line),var(--accent),var(--line))}
@@ -188,8 +216,10 @@ header{animation:drop .8s cubic-bezier(.2,.7,.2,1) 1.9s both}
     <a href="#verdicts">Verdicts</a>
     <a href="#install">Install</a>
     <a href="#policy">Policy</a>
+    <a href="#dashboard">Dashboard</a>
     <a href="#clips">Clips</a>
     <a href="#trust">Trust</a>
+    <a href="https://github.com/abhinavallani02-cyber/may-I" target="_blank" rel="noopener">GitHub -&gt;</a>
   </nav>
   <div class="counter" aria-hidden="true"><span id="sec">00</span></div>
 </header>
@@ -287,9 +317,48 @@ header{animation:drop .8s cubic-bezier(.2,.7,.2,1) 1.9s both}
     </div>
   </section>
 
-  <section id="clips" data-n="05">
+  <section id="dashboard" data-n="05">
     <div class="wrap">
-      <div class="hd"><span class="n">[05]</span><h2>Clips</h2><span class="r"><span id="count">04</span> shown</span></div>
+      <div class="hd"><span class="n">[05]</span><h2>Dashboard</h2><span class="r">mayi --dashboard</span></div>
+      <div class="grid g2">
+        <div class="tile" data-r>
+          <span class="soon">In the next release</span>
+          <p class="big">Approve from a page, not a terminal.</p>
+          <p class="lede">Start may-i with <code>--dashboard</code> and every <code>ask</code> waits on a local page: what the call would change, a countdown, and three buttons.</p>
+          <ul class="facts">
+            <li>Diff previews for edits and sizes for writes, not raw argument dumps.</li>
+            <li>A live list of every allow, deny and ask, next to the rules in use.</li>
+            <li>Runs on 127.0.0.1 only and needs the token in the link may-i prints.</li>
+            <li>No answer in 30 seconds is still a deny.</li>
+          </ul>
+          <div class="btns"><a class="btn" href="https://github.com/abhinavallani02-cyber/may-I/pull/7" target="_blank" rel="noopener">See the pull request -&gt;</a></div>
+        </div>
+        <div class="panel dash" data-r style="--i:1" role="img" aria-label="Illustration of the may-i approval dashboard: an edit_file call waiting with a diff preview and Approve, Approve and remember, and Deny buttons, above a list of recent decisions.">
+          <div class="bar" aria-hidden="true"><b>may-i</b><span>approval dashboard</span><span class="live">live</span></div>
+          <div class="ask" aria-hidden="true">
+            <div class="top"><span class="pill" style="--c:var(--ask)">ask</span><span>edit_file</span><span>then deny</span></div>
+<pre>args: {"path":"src/server.ts"}
+edits[1 of 1]: -2 lines  +3 lines
+<span class="d">- const port = 3000;
+- server.listen(port);</span>
+<span class="a">+ const port = Number(process.env.PORT) || 8080;
++ const host = '0.0.0.0';
++ server.listen(port, host);</span></pre>
+            <div class="acts"><span>Approve</span><span>Approve + remember</span><span>Deny</span></div>
+          </div>
+          <div class="feed" aria-hidden="true">
+            <div><time>08:56:14</time><span>read_file</span><span class="pill" style="--c:var(--allow)">allow</span></div>
+            <div><time>08:56:14</time><span>delete_file</span><span class="pill" style="--c:var(--deny)">deny</span></div>
+            <div><time>08:56:13</time><span>list_directory</span><span class="pill" style="--c:var(--allow)">allow</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="clips" data-n="06">
+    <div class="wrap">
+      <div class="hd"><span class="n">[06]</span><h2>Clips</h2><span class="r"><span id="count">04</span> shown</span></div>
       <nav class="chips" aria-label="Filter clips">
         <button aria-pressed="true" data-tag="all">All</button>
         <button aria-pressed="false" data-tag="allow">Allow</button>
@@ -331,9 +400,9 @@ logged as jsonl</span></div>
     </div>
   </section>
 
-  <section id="trust" data-n="06">
+  <section id="trust" data-n="07">
     <div class="wrap">
-      <div class="hd"><span class="n">[06]</span><h2>Trust</h2><span class="r">local · audited · tested</span></div>
+      <div class="hd"><span class="n">[07]</span><h2>Trust</h2><span class="r">local · audited · tested</span></div>
       <div class="tile fit" data-r><p class="big" style="max-width:none">Small, local, and on the record.</p></div>
       <div class="grid g3" style="margin-top:16px">
         <div class="stat panel" data-r style="--i:1"><strong>0</strong><span>Network calls or models in the default stdio decision path</span></div>
@@ -348,9 +417,9 @@ logged as jsonl</span></div>
     </div>
   </section>
 
-  <section id="connect" data-n="07">
+  <section id="connect" data-n="08">
     <div class="wrap">
-      <div class="hd"><span class="n">[07]</span><h2>Connect</h2><span class="r">MIT</span></div>
+      <div class="hd"><span class="n">[08]</span><h2>Connect</h2><span class="r">MIT</span></div>
       <div class="tile" data-r>
         <p class="big" style="max-width:20ch">Put may-i in front of your agent today.</p>
         <div class="btns"><a class="btn pri" href="#install">npx mayi-mcp -&gt;</a></div>
