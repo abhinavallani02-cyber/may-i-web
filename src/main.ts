@@ -399,6 +399,7 @@ function dom(tau: number, tI: number, now: number) {
   hero.style.transform = `translate3d(0,${-hx * 0.75 * vh}px,0)`;
   hero.style.opacity = String(1 - hx);
   hero.style.pointerEvents = hx > 0.5 ? 'none' : '';
+  hero.inert = hx > 0.5;
   scrHero.tick(now);
 
   // section blocks
@@ -421,6 +422,7 @@ function dom(tau: number, tI: number, now: number) {
     b.el.style.opacity = b.on ? String(1 - x) : '0';
     b.el.style.transform = `translate3d(0,${-x * 0.3 * vh}px,0)`;
     b.el.style.pointerEvents = b.on && x < 0.5 ? '' : 'none';
+    b.el.inert = !(b.on && x < 0.5);
     b.scr.tick(now);
   });
 
